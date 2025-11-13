@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liga Webcam Pauperalho</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --dark-bg: #1a1a1a;
+            --dark-card: #2d2d2d;
+            --gold: #d4af37;
+            --bronze: #cd7f32;
+            --red: #8b0000;
+            --green: #006400;
+            --text-light: #f5f5f5;
+            --text-muted: #b0b0b0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--dark-card), var(--red));
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--gold);
+        }
+
+        .logo h1 {
+            font-size: 2.2rem;
+            color: var(--text-light);
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            text-align: center;
+            display: block;
+        }
+
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--gold);
+            color: var(--dark-bg);
+        }
+
+        .btn-primary:hover {
+            background-color: #e6c158;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--bronze);
+            color: var(--text-light);
+        }
+
+        .btn-secondary:hover {
+            background-color: #d8935a;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background-color: var(--red);
+            color: var(--text-light);
+        }
+
+        .btn-danger:hover {
+            background-color: #a52a2a;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--green);
+            color: var(--text-light);
+        }
+
+        .btn-success:hover {
+            background-color: #008000;
+            transform: translateY(-2px);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1632593557196-7633a4e7e52f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            padding: 4rem 2rem;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--gold);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .dates {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .date-card {
+            background-color: rgba(45, 45, 45, 0.8);
+            padding: 1.5rem;
+            border-radius: 8px;
+            width: 250px;
+        }
+
+        .date-card h3 {
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .card {
+            background-color: var(--dark-card);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: var(--gold);
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--bronze);
+            padding-bottom: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th {
+            background-color: rgba(212, 175, 55, 0.2);
+            color: var(--gold);
+        }
+
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            color: var(--text-light);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--dark-card);
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .close:hover {
+            color: var(--text-light);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background-color: rgba(0, 128, 0, 0.2);
+            border: 1px solid rgba(0, 128, 0, 0.5);
+        }
+
+        .alert-error {
+            background-color: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.5);
+        }
+
+        .alert-warning {
+            background-color: rgba(255, 165, 0, 0.2);
+            border: 1px solid rgba(255, 165, 0, 0.5);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .top-8 {
+            background: linear-gradient(135deg, var(--dark-card), var(--bronze));
+            padding: 2rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+        }
+
+        .top-8 h3 {
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .pairings {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .pairing {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .month-section {
+            margin-bottom: 2rem;
+            border: 1px solid var(--bronze);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .month-header {
+            background: linear-gradient(135deg, var(--dark-card), var(--bronze));
+            padding: 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .month-header h3 {
+            color: var(--gold);
+            margin: 0;
+        }
+
+        .month-content {
+            padding: 1.5rem;
+            background-color: var(--dark-card);
+        }
+
+        .decklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .decklist-card {
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+            padding: 1rem;
+            transition: transform 0.2s;
+        }
+
+        .decklist-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .decklist-card h4 {
+            color: var(--gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .game-result {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .game-result select {
+            flex: 1;
+        }
+
+        .validation-status {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            background-color: #ffcc00;
+            color: #000;
+        }
+
+        .status-confirmed {
+            background-color: #00cc00;
+            color: #fff;
+        }
+
+        .status-rejected {
+            background-color: #cc0000;
+            color: #fff;
+        }
+
+        .phase-indicator {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .phase-regular {
+            background-color: var(--gold);
+            color: var(--dark-bg);
+        }
+
+        .phase-playoffs {
+            background-color: var(--red);
+            color: var(--text-light);
+        }
+
+        .inscricao-status {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .inscricao-aberta {
+            background-color: var(--green);
+            color: var(--text-light);
+        }
+
+        .inscricao-fechada {
+            background-color: var(--red);
+            color: var(--text-light);
+        }
+
+        .login-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .login-tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .login-tab.active {
+            border-bottom: 3px solid var(--gold);
+            color: var(--gold);
+        }
+
+        .login-tab:hover {
+            color: var(--gold);
+        }
+
+        .login-form {
+            display: none;
+        }
+
+        .login-form.active {
+            display: block;
+        }
+
+        .bracket {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .bracket-round {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            margin: 0 1rem;
+        }
+
+        .bracket-match {
+            background-color: var(--dark-card);
+            border: 1px solid var(--bronze);
+            border-radius: 4px;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            width: 200px;
+            text-align: center;
+        }
+
+        .bracket-match.winner {
+            background-color: rgba(212, 175, 55, 0.2);
+            border-color: var(--gold);
+        }
+
+        .bracket-connector {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .bracket-connector::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -1rem;
+            width: 1rem;
+            height: 2px;
+            background-color: var(--bronze);
+        }
+
+        .bracket-connector::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -1rem;
+            width: 2px;
+            height: 100%;
+            background-color: var(--bronze);
+        }
+
+        .discord-link {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .discord-link a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0.75rem 1.5rem;
+            border: 1px solid var(--gold);
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .discord-link a:hover {
+            background-color: var(--gold);
+            color: var(--dark-bg);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .stats-chart {
+            background-color: var(--dark-card);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-align: center;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .chart-container {
+            height: 400px;
+            position: relative;
+        }
+
+        .stats-list {
+            background-color: var(--dark-card);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .stats-list ul {
+            list-style: none;
+        }
+
+        .stats-list li {
+            padding: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stats-list li:last-child {
+            border-bottom: none;
+        }
+
+        .deck-color-indicator {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        footer {
+            background-color: var(--dark-card);
+            padding: 2rem 1rem;
+            margin-top: 4rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1rem 0;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: var(--gold);
+        }
+
+        @media (max-width: 768px) {
+            .header-top {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .dates {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .date-card {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .decklist-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bracket {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .bracket-round {
+                margin: 1rem 0;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-chart {
+                height: 400px;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="header-top">
+                <div class="logo">
+                    <i class="fas fa-dragon"></i>
+                    <h1>Liga Webcam Pauperalho</h1>
+                </div>
+                <div class="auth-buttons">
+                    <button id="login-btn" class="btn btn-primary">Login</button>
+                    <div id="user-info" class="user-info hidden">
+                        <span id="username"></span>
+                        <button id="logout-btn" class="btn btn-secondary">Logout</button>
+                    </div>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active" data-page="home">Home</a></li>
+                    <li><a href="#" data-page="inscricao" class="need-login hidden">Inscrição</a></li>
+                    <li><a href="#" data-page="regras">Regras</a></li>
+                    <li><a href="#" data-page="classificacao-mensal">Classificação Mensal</a></li>
+                    <li><a href="#" data-page="classificacao-anual">Classificação Anual</a></li>
+                    <li><a href="#" data-page="decklists">Decklists</a></li>
+                    <li><a href="#" data-page="resultados">Resultados</a></li>
+                    <li><a href="#" data-page="bracket">Bracket Top 8</a></li>
+                    <li><a href="#" data-page="estatisticas">Estatísticas</a></li>
+                    <li><a href="#" data-page="admin" class="admin-only hidden">Admin</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Página Inicial -->
+        <section id="home-page" class="page">
+            <div id="inscricao-status" class="inscricao-status inscricao-fechada">
+                <!-- Será preenchido via JavaScript -->
+            </div>
+
+            <div class="hero">
+                <h2>Liga Webcam Pauperalho 2025</h2>
+                <p>A liga mensal online de Magic: The Gathering no formato Pauper. Participe, desafie outros jogadores e mostre suas habilidades!</p>
+                <button id="hero-inscricao" class="btn btn-primary">Inscreva-se Agora</button>
+                
+                <div class="dates">
+                    <div class="date-card">
+                        <h3>Período de Inscrição</h3>
+                        <p id="periodo-inscricao">
+                            <!-- Será preenchido via JavaScript -->
+                        </p>
+                    </div>
+                    <div class="date-card">
+                        <h3>Período de Jogos</h3>
+                        <p id="periodo-jogos">
+                            <!-- Será preenchido via JavaScript -->
+                        </p>
+                    </div>
+                    <div class="date-card">
+                        <h3>Início do Top 8</h3>
+                        <p id="inicio-top8">
+                            <!-- Será preenchido via JavaScript -->
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="discord-link">
+                <a href="#" id="discord-link">
+                    <i class="fab fa-discord"></i> Junte-se ao nosso Discord
+                </a>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <h3><i class="fas fa-trophy"></i> Competição Mensal</h3>
+                    <p>Participe na competição mensal com outros jogadores de Pauper. Mostre suas habilidades e dispute o topo da tabela.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-chart-line"></i> Ranking Anual</h3>
+                    <p>Acompanhe seu progresso ao longo do ano e dispute a classificação anual para ser reconhecido como o melhor jogador.</p>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-users"></i> Comunidade Ativa</h3>
+                    <p>Junte-se a uma comunidade de jogadores apaixonados por Pauper. Troque experiências, decklists e estratégias.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Página de Inscrição -->
+        <section id="inscricao-page" class="page hidden">
+            <h2>Inscrição na Liga</h2>
+            
+            <div id="form-inscricao" class="card">
+                <h3>Formulário de Inscrição</h3>
+                <form id="inscricao-form">
+                    <div class="form-group">
+                        <label for="nome-jogador">Nome do Jogador</label>
+                        <input type="text" id="nome-jogador" value="" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="deck">Deck</label>
+                        <select id="deck" required>
+                            <option value="">Selecione o seu deck</option>
+                            <option value="Mono Blue Terror">Mono Blue Terror</option>
+                            <option value="Mono Red Burn">Mono Red Burn</option>
+                            <option value="Mono Blue Faeries">Mono Blue Faeries</option>
+                            <option value="Grixis Affinity">Grixis Affinity</option>
+                            <option value="Rakdos Madness">Rakdos Madness</option>
+                            <option value="Elves">Elves</option>
+                            <option value="Mono Black Sacrifice">Mono Black Sacrifice</option>
+                            <option value="Golgari Gardens">Golgari Gardens</option>
+                            <option value="Jund Wildfire">Jund Wildfire</option>
+                            <option value="Gruul Ramp">Gruul Ramp</option>
+                            <option value="Gruul Ponza">Gruul Ponza</option>
+                            <option value="Boros Synthesizer">Boros Synthesizer</option>
+                            <option value="Mono Red Synthesizer">Mono Red Synthesizer</option>
+                            <option value="Caw Gates">Caw Gates</option>
+                            <option value="White Weenie">White Weenie</option>
+                            <option value="High Tide">High Tide</option>
+                            <option value="Spy Combo">Spy Combo</option>
+                            <option value="Poison Storm">Poison Storm</option>
+                            <option value="Tortured Existence (Tortex)">Tortured Existence (Tortex)</option>
+                            <option value="Rakdos Reanimator">Rakdos Reanimator</option>
+                            <option value="Jeskai Ephemerate">Jeskai Ephemerate</option>
+                            <option value="Dimir Terror">Dimir Terror</option>
+                            <option value="Dimir Control">Dimir Control</option>
+                            <option value="Mono Green Stompy">Mono Green Stompy</option>
+                            <option value="Walls Combo">Walls Combo</option>
+                            <option value="Walls Spy Combo">Walls Spy Combo</option>
+                            <option value="Boros Bully">Boros Bully</option>
+                            <option value="Azorius Familiars">Azorius Familiars</option>
+                            <option value="Kuldotha Red">Kuldotha Red</option>
+                            <option value="Mono Black Control">Mono Black Control</option>
+                            <option value="Goblins">Goblins</option>
+                            <option value="Mono White Heroic">Mono White Heroic</option>
+                            <option value="Grixis Control">Grixis Control</option>
+                            <option value="Tron (G/B ou G/R Tron)">Tron (G/B ou G/R Tron)</option>
+                            <option value="Cycling Storm">Cycling Storm</option>
+                            <option value="Izzet Terror">Izzet Terror</option>
+                            <option value="Orzhov Midrange">Orzhov Midrange</option>
+                            <option value="Orzhov Pestilence">Orzhov Pestilence</option>
+                            <option value="Jeskai Control">Jeskai Control</option>
+                            <option value="Mardu Synth">Mardu Synth</option>
+                            <option value="Izzet Control">Izzet Control</option>
+                            <option value="Izzet Blitz">Izzet Blitz</option>
+                            <option value="Domain Zoo">Domain Zoo</option>
+                            <option value="Dimir Faeries">Dimir Faeries</option>
+                            <option value="Flicker Tron">Flicker Tron</option>
+                            <option value="Ephemerate Tron">Ephemerate Tron</option>
+                            <option value="Altar Tron">Altar Tron</option>
+                            <option value="Mono-Black Altar Tron">Mono-Black Altar Tron</option>
+                            <option value="Mono Green Tron">Mono Green Tron</option>
+                            <option value="Eggs Tron">Eggs Tron</option>
+                            <option value="Jeskai Tron">Jeskai Tron</option>
+                            <option value="Dimir Tron">Dimir Tron</option>
+                            <option value="Golgari Tron">Golgari Tron</option>
+                            <option value="Gruul Tron">Gruul Tron</option>
+                            <option value="Outro/Brew">Outro/Brew</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="outro-deck-group" style="display: none;">
+                        <label for="outro-deck">Especifique o deck</label>
+                        <input type="text" id="outro-deck">
+                    </div>
+                    <div class="form-group">
+                        <label for="decklist">Link para Decklist (Moxfield, etc.)</label>
+                        <input type="url" id="decklist" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submeter Inscrição</button>
+                </form>
+            </div>
+            
+            <div id="mensagem-fechada" class="card hidden">
+                <h3>Inscrições Fechadas</h3>
+                <p>As inscrições para este mês estão atualmente fechadas. O período de inscrições é do dia 22 do mês anterior até ao último dia do mês anterior.</p>
+            </div>
+        </section>
+
+        <!-- Página de Regras -->
+        <section id="regras-page" class="page hidden">
+            <h2>Regras da Liga Webcam Pauperalho</h2>
+            
+            <div class="card">
+                <h3><i class="fas fa-play-circle"></i> Como Funciona a Liga</h3>
+                <ul>
+                    <li>A liga é mensal e precisa de pelo menos 12 jogadores para começar</li>
+                    <li>Começa sempre no primeiro dia de cada mês, de janeiro a novembro</li>
+                    <li>Em dezembro temos um torneio especial: a Liga Final Pauperalho</li>
+                    <li>Qualquer pessoa pode participar, de qualquer nível de experiência</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-edit"></i> Como Fazer a Inscrição</h3>
+                <ul>
+                    <li>As inscrições abrem no dia 22 do mês anterior e fecham no último dia desse mês</li>
+                    <li>Para a liga de novembro, as inscrições são de 22 a 31 de outubro</li>
+                    <li>Precisa fazer login no site e preencher o formulário de inscrição</li>
+                    <li>A lista do seu deck (decklist) é obrigatória na inscrição e não pode mudar durante toda a liga</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-users"></i> Durante a Liga - Primeira Fase</h3>
+                <ul>
+                    <li>Cada jogador faz no máximo 4 jogos nesta fase</li>
+                    <li>Esta fase dura 15 dias (até dia 15 do mês)</li>
+                    <li>Todas as partidas precisam ter um vencedor - não há empates</li>
+                    <li>Quem ganha é responsável por enviar o resultado</li>
+                    <li>Só pode jogar uma vez contra cada oponente</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-sort-amount-up"></i> Como Funciona a Classificação</h3>
+                <p><strong>Quando há empates, decidimos por esta ordem:</strong></p>
+                <ol>
+                    <li>Quem tem mais pontos (cada vitória vale 3 pontos)</li>
+                    <li>Melhor percentagem de jogos ganhos</li>
+                    <li>Mais vitórias no total</li>
+                    <li>Menos derrotas no total</li>
+                    <li>Quem ganhou quando os dois jogadores se enfrentaram</li>
+                    <li>Sorteio</li>
+                </ol>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-trophy"></i> Fase Final - Top 8</h3>
+                <ul>
+                    <li>Os 8 melhores da primeira fase passam para o Top 8</li>
+                    <li>O Top 8 acontece na segunda metade do mês (do dia 16 até ao fim do mês)</li>
+                    <li>Todos os horários são públicos e podem assistir espectadores</li>
+                    <li>Quem ficou melhor classificado escolhe quem começa a jogar</li>
+                    <li>Todos podem ver as listas de cartas dos oponentes</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-star"></i> Pontuação Anual e Liga Final</h3>
+                <p><strong>Pontos que ganha em cada liga:</strong></p>
+                <ul>
+                    <li>5º a 8º lugar: 2 pontos</li>
+                    <li>3º e 4º lugar: 3 pontos</li>
+                    <li>2º lugar: 4 pontos</li>
+                    <li>1º lugar: 5 pontos</li>
+                </ul>
+                <p><strong>Liga Final Pauperalho:</strong> Em dezembro, os 16 jogadores com mais pontos no ano inteiro jogam este torneio especial.</p>
+            </div>
+
+            <div class="card">
+                <h3><i class="fas fa-exclamation-circle"></i> Algumas Coisas Importantes</h3>
+                <ul>
+                    <li>Se não marcar os jogos a tempo, a organização pode dar vitórias ou derrotas</li>
+                    <li>A organização pode mudar as regras se for necessário</li>
+                    <li>Se quiser desistir, avise a organização - mas não pode voltar nessa mesma liga</li>
+                    <li>Siga as nossas dicas de como posicionar a webcam e baralhar as cartas</li>
+                </ul>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, var(--dark-card), var(--green));">
+                <h3><i class="fas fa-heart"></i> O Mais Importante de Tudo</h3>
+                <p style="font-size: 1.1rem; line-height: 1.8;">
+                    O principal objetivo da nossa liga é a <strong>diversão</strong> e a <strong>amizade</strong> entre jogadores! 
+                    Queremos que todos se divirtam, conheçam novos amigos e descubram o quanto o Magic e o formato Pauper são fantásticos. 
+                    O <strong>fair play</strong> e o <strong>bom ambiente</strong> são mais importantes do que ganhar. 
+                    Vamos todos juntos fazer crescer a comunidade do Magic!
+                </p>
+            </div>
+        </section>
+
+        <!-- Páginas de Classificação -->
+        <section id="classificacao-mensal-page" class="page hidden">
+            <h2>Classificação Mensal</h2>
+            <div class="card">
+                <table id="tabela-classificacao-mensal">
+                    <thead>
+                        <tr>
+                            <th>Posição</th>
+                            <th>Jogador</th>
+                            <th>Deck</th>
+                            <th>Vitórias</th>
+                            <th>Derrotas</th>
+                            <th>Pontos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Será preenchido via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="classificacao-anual-page" class="page hidden">
+            <h2>Classificação Anual 2025</h2>
+            <div class="card">
+                <table id="tabela-classificacao-anual">
+                    <thead>
+                        <tr>
+                            <th>Posição</th>
+                            <th>Jogador</th>
+                            <th>Pontos Totais</th>
+                            <th>Ligas Completas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Será preenchido via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Página de Decklists -->
+        <section id="decklists-page" class="page hidden">
+            <h2>Decklists</h2>
+            <div class="card">
+                <div class="form-group">
+                    <label for="mes-decklists">Selecionar Mês:</label>
+                    <select id="mes-decklists">
+                        <!-- Opções serão preenchidas via JavaScript -->
+                    </select>
+                </div>
+                
+                <div id="decklists-container">
+                    <!-- Será preenchido via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Página de Resultados -->
+        <section id="resultados-page" class="page hidden">
+            <h2>Resultados</h2>
+            <div class="card">
+                <div class="form-group">
+                    <label for="mes-resultados">Selecionar Mês:</label>
+                    <select id="mes-resultados">
+                        <!-- Opções serão preenchidas via JavaScript -->
+                    </select>
+                </div>
+                
+                <div id="resultados-container">
+                    <!-- Será preenchido via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Página de Bracket Top 8 -->
+        <section id="bracket-page" class="page hidden">
+            <h2>Bracket Top 8</h2>
+            <div class="card">
+                <div class="form-group">
+                    <label for="mes-bracket">Selecionar Mês:</label>
+                    <select id="mes-bracket">
+                        <!-- Opções serão preenchidas via JavaScript -->
+                    </select>
+                </div>
+                
+                <div id="bracket-container">
+                    <!-- Será preenchido via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Página de Estatísticas -->
+        <section id="estatisticas-page" class="page hidden">
+            <h2>Estatísticas de Decks</h2>
+            
+            <div class="form-group">
+                <label for="mes-estatisticas">Selecionar Mês:</label>
+                <select id="mes-estatisticas">
+                    <option value="anual">Anual 2025</option>
+                    <!-- Opções serão preenchidas via JavaScript -->
+                </select>
+            </div>
+
+            <div class="stats-container">
+                <div class="stats-chart">
+                    <h3>Distribuição de Decks</h3>
+                    <div class="chart-container">
+                        <canvas id="deck-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="stats-list">
+                    <h3>Decks Mais Populares</h3>
+                    <ul id="deck-stats-list">
+                        <!-- Será preenchido via JavaScript -->
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Evolução de Archetypes</h3>
+                <table id="tabela-evolucao-decks">
+                    <thead>
+                        <tr>
+                            <th>Archetype</th>
+                            <!-- Cabeçalhos dos meses serão preenchidos via JavaScript -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Os dados serão preenchidos via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Página de Admin -->
+        <section id="admin-page" class="page hidden">
+            <h2>Painel de Administração</h2>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Gestão de Inscrições</h3>
+                    <p>Abra ou feche as inscrições para o mês atual.</p>
+                    <button id="toggle-inscricoes" class="btn btn-primary">Alternar Estado</button>
+                </div>
+                
+                <div class="card">
+                    <h3>Configurar Datas</h3>
+                    <p>Defina as datas de início e fim das inscrições.</p>
+                    <button id="config-datas" class="btn btn-primary">Configurar</button>
+                </div>
+                
+                <div class="card">
+                    <h3>Validar Resultados</h3>
+                    <p>Valide os resultados submetidos pelos jogadores.</p>
+                    <button id="validar-resultados" class="btn btn-primary">Validar</button>
+                </div>
+                
+                <div class="card">
+                    <h3>Exportar Dados</h3>
+                    <p>Exporte os dados da liga para Excel.</p>
+                    <button id="exportar-dados" class="btn btn-primary">Exportar</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal de Login -->
+        <div id="login-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Entrar na Liga</h3>
+                    <span class="close">&times;</span>
+                </div>
+                
+                <div class="login-tabs">
+                    <div class="login-tab active" data-tab="login">Login</div>
+                    <div class="login-tab" data-tab="register">Registar</div>
+                    <div class="login-tab" data-tab="recover">Recuperar Password</div>
+                </div>
+                
+                <!-- Formulário de Login -->
+                <form id="login-form" class="login-form active">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Entrar</button>
+                </form>
+                
+                <!-- Formulário de Registo -->
+                <form id="register-form" class="login-form">
+                    <div class="form-group">
+                        <label for="register-name">Nome Completo</label>
+                        <input type="text" id="register-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email</label>
+                        <input type="email" id="register-email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <input type="password" id="register-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-confirm-password">Confirmar Password</label>
+                        <input type="password" id="register-confirm-password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Registar</button>
+                </form>
+                
+                <!-- Formulário de Recuperação de Password -->
+                <form id="recover-form" class="login-form">
+                    <div class="form-group">
+                        <label for="recover-email">Email</label>
+                        <input type="email" id="recover-email" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Recuperar Password</button>
+                </form>
+                
+                <div id="login-error" class="alert alert-error hidden"></div>
+                <div id="login-success" class="alert alert-success hidden"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>Liga Webcam Pauperalho &copy; 2025</p>
+            <div class="footer-links">
+                <a href="#">Política de Privacidade</a>
+                <a href="#">Termos de Uso</a>
+                <a href="#">Contacto</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Base de dados local com dados de exemplo
+        let database = {
+            users: [
+                { id: 1, email: 'pauperalhowebcam', password: 'valquiria', type: 'admin', name: 'Administrador' },
+                { id: 2, email: 'joao@email.com', password: '123', type: 'user', name: 'João Silva' },
+                { id: 3, email: 'maria@email.com', password: '123', type: 'user', name: 'Maria Santos' },
+                { id: 4, email: 'pedro@email.com', password: '123', type: 'user', name: 'Pedro Costa' }
+            ],
+            inscricoes: [],
+            resultados: [],
+            classificacaoMensal: {},
+            classificacaoAnual: [],
+            top8: {},
+            playoffsPairings: {},
+            playoffsResults: {},
+            config: {
+                inscricoesAbertas: false,
+                discordLink: 'https://discord.gg/example'
+            }
+        };
+
+        // Estado da aplicação
+        let currentUser = null;
+        let currentPage = 'home';
+        let deckChart = null;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Verificar se há um utilizador logado
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUI();
+            }
+
+            // Carregar dados da base de dados local
+            const savedDatabase = localStorage.getItem('database');
+            if (savedDatabase) {
+                database = JSON.parse(savedDatabase);
+            } else {
+                // Gerar dados de exemplo
+                gerarDadosEstatisticosExemplo();
+                
+                localStorage.setItem('database', JSON.stringify(database));
+            }
+
+            // Atualizar link do Discord
+            document.getElementById('discord-link').href = database.config.discordLink;
+
+            // Configurar event listeners
+            setupEventListeners();
+            
+            // Mostrar a página inicial
+            showPage('home');
+            
+            // Atualizar estado das inscrições
+            atualizarEstadoInscricoesGeral();
+            
+            // Atualizar datas automáticas
+            atualizarDatasAutomaticas();
+        });
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Navegação
+            document.querySelectorAll('nav a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    showPage(page);
+                });
+            });
+
+            // Botão de inscrição no hero
+            document.getElementById('hero-inscricao').addEventListener('click', function() {
+                if (currentUser) {
+                    showPage('inscricao');
+                } else {
+                    document.getElementById('login-modal').style.display = 'flex';
+                }
+            });
+
+            // Modal de login
+            setupLoginModal();
+
+            // Formulário de inscrição
+            document.getElementById('inscricao-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                submeterInscricao();
+            });
+
+            // Seleção de deck
+            document.getElementById('deck').addEventListener('change', function() {
+                if (this.value === 'Outro/Brew') {
+                    document.getElementById('outro-deck-group').style.display = 'block';
+                } else {
+                    document.getElementById('outro-deck-group').style.display = 'none';
+                }
+            });
+
+            // Seleção de mês nas estatísticas
+            document.getElementById('mes-estatisticas').addEventListener('change', function() {
+                atualizarEstatisticasDecks();
+            });
+
+            // Botões de admin
+            document.getElementById('toggle-inscricoes').addEventListener('click', function() {
+                database.config.inscricoesAbertas = !database.config.inscricoesAbertas;
+                localStorage.setItem('database', JSON.stringify(database));
+                atualizarEstadoInscricoesGeral();
+                alert('Estado das inscrições alterado: ' + (database.config.inscricoesAbertas ? 'Abertas' : 'Fechadas'));
+            });
+        }
+
+        // Atualizar datas automaticamente baseadas no calendário atual
+        function atualizarDatasAutomaticas() {
+            const hoje = new Date();
+            const mesAtual = hoje.getMonth() + 1; // Mês atual (1-12)
+            const anoAtual = hoje.getFullYear();
+            
+            // Calcular datas para o mês atual da liga
+            let mesLiga = mesAtual;
+            let anoLiga = anoAtual;
+            
+            // Se estamos no final do mês, considerar a próxima liga
+            if (hoje.getDate() > 15) {
+                mesLiga = mesAtual + 1;
+                if (mesLiga > 12) {
+                    mesLiga = 1;
+                    anoLiga = anoAtual + 1;
+                }
+            }
+            
+            // Calcular datas baseadas no mês da liga
+            const dataInicioInscricao = new Date(anoLiga, mesLiga - 2, 22); // 22 do mês anterior
+            const dataFimInscricao = new Date(anoLiga, mesLiga - 1, 0); // último dia do mês anterior
+            const dataInicioLiga = new Date(anoLiga, mesLiga - 1, 1); // 1 do mês da liga
+            const dataFimFaseGrupos = new Date(anoLiga, mesLiga - 1, 15); // 15 do mês da liga
+            const dataInicioTop8 = new Date(anoLiga, mesLiga - 1, 16); // 16 do mês da liga
+            
+            // Formatar datas para exibição
+            const formatarData = (data) => {
+                return data.toLocaleDateString('pt-PT', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+            };
+            
+            // Atualizar elementos na página inicial
+            document.getElementById('periodo-inscricao').textContent = 
+                `${formatarData(dataInicioInscricao)} até ${formatarData(dataFimInscricao)}`;
+            
+            document.getElementById('periodo-jogos').innerHTML = 
+                `${formatarData(dataInicioLiga)} até ${formatarData(dataFimFaseGrupos)}<br>4 jogos iniciais`;
+            
+            document.getElementById('inicio-top8').textContent = formatarData(dataInicioTop8);
+            
+            // Atualizar estado das inscrições com base nas datas
+            database.config.dataInicioInscricao = dataInicioInscricao.toISOString().split('T')[0];
+            database.config.dataFimInscricao = dataFimInscricao.toISOString().split('T')[0];
+            localStorage.setItem('database', JSON.stringify(database));
+        }
+
+        // Configurar modal de login
+        function setupLoginModal() {
+            const modal = document.getElementById('login-modal');
+            const loginBtn = document.getElementById('login-btn');
+            const closeBtn = document.querySelector('.close');
+            const tabs = document.querySelectorAll('.login-tab');
+            
+            loginBtn.addEventListener('click', () => modal.style.display = 'flex');
+            closeBtn.addEventListener('click', () => modal.style.display = 'none');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    document.querySelectorAll('.login-form').forEach(form => {
+                        form.classList.remove('active');
+                    });
+                    document.getElementById(`${this.dataset.tab}-form`).classList.add('active');
+                });
+            });
+            
+            // Formulários
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                fazerLogin();
+            });
+            
+            document.getElementById('register-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                registarUtilizador();
+            });
+            
+            document.getElementById('recover-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                recuperarPassword();
+            });
+            
+            // Logout
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                updateUI();
+                showPage('home');
+            });
+        }
+
+        // Fazer login
+        function fazerLogin() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            const user = database.users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                updateUI();
+                document.getElementById('login-modal').style.display = 'none';
+                document.getElementById('login-success').textContent = 'Login efetuado com sucesso!';
+                document.getElementById('login-success').classList.remove('hidden');
+                setTimeout(() => {
+                    document.getElementById('login-success').classList.add('hidden');
+                }, 3000);
+            } else {
+                document.getElementById('login-error').textContent = 'Email ou password incorretos';
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        // Registar utilizador
+        function registarUtilizador() {
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            
+            if (password !== confirmPassword) {
+                document.getElementById('login-error').textContent = 'As passwords não coincidem';
+                document.getElementById('login-error').classList.remove('hidden');
+                return;
+            }
+            
+            if (database.users.find(u => u.email === email)) {
+                document.getElementById('login-error').textContent = 'Já existe um utilizador com este email';
+                document.getElementById('login-error').classList.remove('hidden');
+                return;
+            }
+            
+            const newUser = {
+                id: database.users.length + 1,
+                email: email,
+                password: password,
+                type: 'user',
+                name: name
+            };
+            
+            database.users.push(newUser);
+            localStorage.setItem('database', JSON.stringify(database));
+            
+            document.getElementById('login-success').textContent = 'Registo efetuado com sucesso! Pode agora fazer login.';
+            document.getElementById('login-success').classList.remove('hidden');
+            
+            // Mudar para o tab de login
+            document.querySelectorAll('.login-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelector('.login-tab[data-tab="login"]').classList.add('active');
+            document.querySelectorAll('.login-form').forEach(form => form.classList.remove('active'));
+            document.getElementById('login-form').classList.add('active');
+            
+            // Limpar formulário
+            document.getElementById('register-form').reset();
+        }
+
+        // Recuperar password (simulação)
+        function recuperarPassword() {
+            const email = document.getElementById('recover-email').value;
+            
+            if (database.users.find(u => u.email === email)) {
+                document.getElementById('login-success').textContent = 'Email de recuperação enviado!';
+                document.getElementById('login-success').classList.remove('hidden');
+            } else {
+                document.getElementById('login-error').textContent = 'Não existe nenhum utilizador com este email';
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        // Atualizar UI com base no estado do utilizador
+        function updateUI() {
+            if (currentUser) {
+                document.getElementById('user-info').classList.remove('hidden');
+                document.getElementById('login-btn').classList.add('hidden');
+                document.getElementById('username').textContent = currentUser.name;
+                
+                // Mostrar item de inscrição no menu
+                document.querySelectorAll('.need-login').forEach(el => {
+                    el.classList.remove('hidden');
+                });
+                
+                // Preencher nome no formulário de inscrição
+                document.getElementById('nome-jogador').value = currentUser.name;
+                
+                // Se for admin, mostrar link de admin
+                if (currentUser.type === 'admin') {
+                    document.querySelectorAll('.admin-only').forEach(el => {
+                        el.classList.remove('hidden');
+                    });
+                }
+            } else {
+                document.getElementById('user-info').classList.add('hidden');
+                document.getElementById('login-btn').classList.remove('hidden');
+                
+                // Esconder item de inscrição no menu
+                document.querySelectorAll('.need-login').forEach(el => {
+                    el.classList.add('hidden');
+                });
+                
+                // Esconder link de admin
+                document.querySelectorAll('.admin-only').forEach(el => {
+                    el.classList.add('hidden');
+                });
+            }
+        }
+
+        // Mostrar página específica
+        function showPage(page) {
+            // Esconder todas as páginas
+            document.querySelectorAll('.page').forEach(p => {
+                p.classList.add('hidden');
+            });
+            
+            // Mostrar a página selecionada
+            document.getElementById(`${page}-page`).classList.remove('hidden');
+            
+            // Atualizar navegação
+            document.querySelectorAll('nav a').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === page) {
+                    link.classList.add('active');
+                }
+            });
+            
+            currentPage = page;
+            
+            // Atualizar conteúdo específico da página
+            switch(page) {
+                case 'inscricao':
+                    mostrarPaginaInscricao();
+                    break;
+                case 'estatisticas':
+                    atualizarEstatisticasDecks();
+                    break;
+                case 'classificacao-mensal':
+                    atualizarClassificacaoMensal();
+                    break;
+                case 'classificacao-anual':
+                    atualizarClassificacaoAnual();
+                    break;
+                case 'decklists':
+                    atualizarDecklists();
+                    break;
+                case 'resultados':
+                    atualizarResultados();
+                    break;
+                case 'bracket':
+                    atualizarBracket();
+                    break;
+            }
+        }
+
+        // Mostrar página de inscrição
+        function mostrarPaginaInscricao() {
+            const hoje = new Date();
+            const dataInicio = new Date(database.config.dataInicioInscricao);
+            const dataFim = new Date(database.config.dataFimInscricao);
+            
+            if (hoje >= dataInicio && hoje <= dataFim && database.config.inscricoesAbertas) {
+                document.getElementById('form-inscricao').classList.remove('hidden');
+                document.getElementById('mensagem-fechada').classList.add('hidden');
+            } else {
+                document.getElementById('form-inscricao').classList.add('hidden');
+                document.getElementById('mensagem-fechada').classList.remove('hidden');
+            }
+        }
+
+        // Submeter inscrição
+        function submeterInscricao() {
+            const deckSelect = document.getElementById('deck');
+            const deck = deckSelect.value === 'Outro/Brew' 
+                ? document.getElementById('outro-deck').value 
+                : deckSelect.value;
+            const decklist = document.getElementById('decklist').value;
+            
+            const hoje = new Date();
+            const mes = hoje.getMonth() + 1;
+            const ano = hoje.getFullYear();
+            
+            // Verificar se já existe uma inscrição para este mês
+            const inscricaoExistente = database.inscricoes.find(i => 
+                i.userId === currentUser.id && i.mes === mes && i.ano === ano
+            );
+            
+            if (inscricaoExistente) {
+                alert('Já tem uma inscrição para este mês!');
+                return;
+            }
+            
+            const novaInscricao = {
+                id: database.inscricoes.length + 1,
+                userId: currentUser.id,
+                userName: currentUser.name,
+                mes: mes,
+                ano: ano,
+                deck: deck,
+                decklist: decklist,
+                status: 'pendente'
+            };
+            
+            database.inscricoes.push(novaInscricao);
+            localStorage.setItem('database', JSON.stringify(database));
+            
+            alert('Inscrição submetida com sucesso!');
+            document.getElementById('inscricao-form').reset();
+        }
+
+        // Atualizar estado das inscrições
+        function atualizarEstadoInscricoesGeral() {
+            const statusElement = document.getElementById('inscricao-status');
+            const hoje = new Date();
+            const dataInicio = new Date(database.config.dataInicioInscricao);
+            const dataFim = new Date(database.config.dataFimInscricao);
+            
+            if (hoje >= dataInicio && hoje <= dataFim && database.config.inscricoesAbertas) {
+                statusElement.className = 'inscricao-status inscricao-aberta';
+                statusElement.innerHTML = '<i class="fas fa-check-circle"></i> Inscrições Abertas';
+            } else {
+                statusElement.className = 'inscricao-status inscricao-fechada';
+                statusElement.innerHTML = '<i class="fas fa-times-circle"></i> Inscrições Fechadas';
+            }
+        }
+
+        // Gerar dados de exemplo para estatísticas
+        function gerarDadosEstatisticosExemplo() {
+            const decks = [
+                "Mono Blue Terror", "Mono Red Burn", "Mono Blue Faeries", "Grixis Affinity", 
+                "Rakdos Madness", "Elves", "Mono Black Sacrifice", "Golgari Gardens", 
+                "Jund Wildfire", "Gruul Ramp", "Gruul Ponza", "Boros Synthesizer", 
+                "Mono Red Synthesizer", "Caw Gates", "White Weenie", "High Tide", 
+                "Spy Combo", "Poison Storm", "Tortured Existence (Tortex)", "Rakdos Reanimator", 
+                "Jeskai Ephemerate", "Dimir Terror", "Dimir Control", "Mono Green Stompy", 
+                "Walls Combo", "Walls Spy Combo", "Boros Bully", "Azorius Familiars", 
+                "Kuldotha Red", "Mono Black Control", "Goblins", "Mono White Heroic", 
+                "Grixis Control", "Tron (G/B ou G/R Tron)", "Cycling Storm", "Izzet Terror", 
+                "Orzhov Midrange", "Orzhov Pestilence", "Jeskai Control", "Mardu Synth", 
+                "Izzet Control", "Izzet Blitz", "Domain Zoo", "Dimir Faeries", 
+                "Flicker Tron", "Ephemerate Tron", "Altar Tron", "Mono-Black Altar Tron", 
+                "Mono Green Tron", "Eggs Tron", "Jeskai Tron", "Dimir Tron", 
+                "Golgari Tron", "Gruul Tron"
+            ];
+            const meses = [10, 11, 12];
+            const ano = 2024;
+            
+            if (database.inscricoes.length === 0) {
+                meses.forEach(mes => {
+                    for (let i = 0; i < 15; i++) {
+                        const userId = Math.floor(Math.random() * 3) + 2; // IDs 2, 3 ou 4
+                        const user = database.users.find(u => u.id === userId);
+                        
+                        database.inscricoes.push({
+                            id: database.inscricoes.length + 1,
+                            userId: userId,
+                            userName: user.name,
+                            mes: mes,
+                            ano: ano,
+                            deck: decks[Math.floor(Math.random() * decks.length)],
+                            decklist: "https://moxfield.com/decks/example",
+                            status: "confirmada"
+                        });
+                    }
+                });
+            }
+        }
+
+        // Atualizar estatísticas de decks
+        function atualizarEstatisticasDecks() {
+            const mesSelecionado = document.getElementById('mes-estatisticas').value;
+            
+            // Preencher dropdown de meses
+            const mesesExistentes = [...new Set(database.inscricoes.map(i => `${i.mes}-${i.ano}`))];
+            const selectMes = document.getElementById('mes-estatisticas');
+            
+            // Manter a opção "Anual" e adicionar meses
+            selectMes.innerHTML = '<option value="anual">Anual 2025</option>';
+            mesesExistentes.forEach(mes => {
+                const option = document.createElement('option');
+                option.value = mes;
+                option.textContent = `Mês ${mes}`;
+                selectMes.appendChild(option);
+            });
+            
+            // Definir o valor selecionado
+            if (mesSelecionado) {
+                selectMes.value = mesSelecionado;
+            }
+            
+            // Obter dados dos decks
+            let dadosDecks = {};
+            
+            if (mesSelecionado === 'anual') {
+                // Estatísticas anuais - todos os meses
+                database.inscricoes.forEach(inscricao => {
+                    if (inscricao.deck && inscricao.deck.trim() !== '') {
+                        const deck = inscricao.deck.trim();
+                        dadosDecks[deck] = (dadosDecks[deck] || 0) + 1;
+                    }
+                });
+            } else {
+                // Estatísticas mensais
+                const [mes, ano] = mesSelecionado.split('-').map(Number);
+                database.inscricoes.forEach(inscricao => {
+                    if (inscricao.mes === mes && inscricao.ano === ano && inscricao.deck && inscricao.deck.trim() !== '') {
+                        const deck = inscricao.deck.trim();
+                        dadosDecks[deck] = (dadosDecks[deck] || 0) + 1;
+                    }
+                });
+            }
+            
+            // Ordenar por quantidade (decrescente)
+            const decksOrdenados = Object.entries(dadosDecks)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10); // Top 10 decks
+            
+            // Atualizar lista de decks
+            const listaDecks = document.getElementById('deck-stats-list');
+            listaDecks.innerHTML = '';
+            
+            decksOrdenados.forEach(([deck, quantidade], index) => {
+                const li = document.createElement('li');
+                const cor = gerarCorParaDeck(index);
+                li.innerHTML = `
+                    <span>
+                        <span class="deck-color-indicator" style="background-color: ${cor};"></span>
+                        ${deck}
+                    </span>
+                    <span>${quantidade}</span>
+                `;
+                listaDecks.appendChild(li);
+            });
+            
+            // Criar/atualizar gráfico
+            criarGraficoDecks(decksOrdenados);
+            
+            // Atualizar tabela de evolução
+            atualizarTabelaEvolucaoDecks(mesSelecionado);
+        }
+
+        // Gerar cor para um deck baseado no índice
+        function gerarCorParaDeck(index) {
+            const cores = [
+                '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', 
+                '#FF9F40', '#8AC926', '#1982C4', '#6A4C93', '#F15BB5',
+                '#00BBF9', '#00F5D4', '#FF006E', '#8338EC', '#3A86FF'
+            ];
+            return cores[index % cores.length];
+        }
+
+        // Criar gráfico de pizza para os decks
+        function criarGraficoDecks(dadosDecks) {
+            const ctx = document.getElementById('deck-chart').getContext('2d');
+            
+            // Destruir gráfico anterior se existir
+            if (deckChart) {
+                deckChart.destroy();
+            }
+            
+            // Preparar dados para o gráfico
+            const labels = dadosDecks.map(([deck, _]) => deck);
+            const data = dadosDecks.map(([_, quantidade]) => quantidade);
+            const backgroundColors = dadosDecks.map((_, index) => gerarCorParaDeck(index));
+            
+            // Criar novo gráfico
+            deckChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: backgroundColors,
+                        borderColor: '#2d2d2d',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: '#f5f5f5',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribuição de Decks',
+                            color: '#f5f5f5',
+                            font: {
+                                size: 16
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Atualizar tabela de evolução dos decks
+        function atualizarTabelaEvolucaoDecks(mesSelecionado) {
+            const tabela = document.getElementById('tabela-evolucao-decks');
+            const thead = tabela.querySelector('thead');
+            const tbody = tabela.querySelector('tbody');
+            
+            // Limpar tabela
+            thead.innerHTML = '';
+            tbody.innerHTML = '';
+            
+            // Obter meses disponíveis
+            const mesesExistentes = [...new Set(database.inscricoes.map(i => `${i.mes}-${i.ano}`))].sort();
+            
+            // Criar cabeçalho
+            const headerRow = document.createElement('tr');
+            headerRow.innerHTML = '<th>Archetype</th>';
+            
+            mesesExistentes.forEach(mes => {
+                const th = document.createElement('th');
+                th.textContent = `Mês ${mes}`;
+                headerRow.appendChild(th);
+            });
+            
+            thead.appendChild(headerRow);
+            
+            // Obter todos os archetypes únicos
+            const archetypes = [...new Set(database.inscricoes
+                .filter(i => i.deck && i.deck.trim() !== '')
+                .map(i => i.deck.trim()))];
+            
+            // Para cada archetype, contar ocorrências por mês
+            archetypes.forEach(archetype => {
+                const row = document.createElement('tr');
+                const archetypeCell = document.createElement('td');
+                archetypeCell.textContent = archetype;
+                row.appendChild(archetypeCell);
+                
+                mesesExistentes.forEach(mes => {
+                    const [mesNum, anoNum] = mes.split('-').map(Number);
+                    const count = database.inscricoes.filter(i => 
+                        i.mes === mesNum && 
+                        i.ano === anoNum && 
+                        i.deck && 
+                        i.deck.trim() === archetype
+                    ).length;
+                    
+                    const cell = document.createElement('td');
+                    cell.textContent = count > 0 ? count : '-';
+                    cell.style.textAlign = 'center';
+                    row.appendChild(cell);
+                });
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Funções para outras páginas (simplificadas)
+        function atualizarClassificacaoMensal() {
+            // Implementação simplificada
+            const tbody = document.getElementById('tabela-classificacao-mensal').querySelector('tbody');
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">Dados em desenvolvimento</td></tr>';
+        }
+
+        function atualizarClassificacaoAnual() {
+            // Implementação simplificada
+            const tbody = document.getElementById('tabela-classificacao-anual').querySelector('tbody');
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Dados em desenvolvimento</td></tr>';
+        }
+
+        function atualizarDecklists() {
+            // Implementação simplificada
+            const container = document.getElementById('decklists-container');
+            container.innerHTML = '<p>Decklists em desenvolvimento</p>';
+        }
+
+        function atualizarResultados() {
+            // Implementação simplificada
+            const container = document.getElementById('resultados-container');
+            container.innerHTML = '<p>Resultados em desenvolvimento</p>';
+        }
+
+        function atualizarBracket() {
+            // Implementação simplificada
+            const container = document.getElementById('bracket-container');
+            container.innerHTML = '<p>Bracket em desenvolvimento</p>';
+        }
+    </script>
+</body>
+</html>
